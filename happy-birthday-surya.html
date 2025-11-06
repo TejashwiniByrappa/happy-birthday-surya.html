@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Happy Birthday Surya 🎉</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{
+      height:100%;width:100%;
+      overflow:hidden;
+      background:radial-gradient(circle at 10% 10%, #0f0c29 0%, #302b63 40%, #24243e 100%);
+      font-family:'Poppins',sans-serif;
+      color:#fff;
+      touch-action:manipulation;
+    }
+    .stage{
+      position:relative;
+      width:100%;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      flex-direction:column;
+    }
+    .headline{
+      font-size:clamp(32px,10vw,60px);
+      font-weight:800;
+      text-transform:uppercase;
+      text-align:center;
+      background:linear-gradient(90deg,#ff9a9e,#fad0c4,#ffd6a5);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow:0 0 20px rgba(255,255,255,0.3);
+      animation:glow 3s ease-in-out infinite;
+      margin-bottom:20px;
+      z-index:3;
+    }
+    @keyframes glow{
+      0%,100%{text-shadow:0 0 10px #ff9a9e,0 0 20px #ff6b9f,0 0 30px #ffd6a5;}
+      50%{text-shadow:0 0 20px #ffd6a5,0 0 30px #ff9a9e,0 0 40px #ff6b9f;}
+    }
+    .girls{
+      position:absolute;
+      bottom:0;
+      width:100%;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      padding:0 10px;
+      z-index:2;
+    }
+    .girl{
+      width:30vw;
+      max-width:150px;
+      animation:wave 2s ease-in-out infinite alternate;
+    }
+    @keyframes wave{
+      0%{transform:translateY(0);}
+      100%{transform:translateY(-10px);}
+    }
+    canvas{
+      position:absolute;
+      top:0;left:0;
+      width:100%;height:100%;
+      z-index:1;
+      pointer-events:none;
+    }
+    footer{
+      position:absolute;
+      bottom:18px;
+      width:100%;
+      text-align:center;
+      font-size:15px;
+      color:#ffd6a5;
+      text-shadow:0 0 10px #ff9a9e;
+      z-index:4;
+      opacity:0.95;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="confetti"></canvas>
+    <h1 class="headline">🎆 Happy Birthday Surya 🎆</h1>
+    <div class="girls">
+      <!-- left girl (flipped) -->
+      <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f469-1f389.svg" alt="girl left" class="girl" style="transform:scaleX(-1);">
+      <!-- right girl -->
+      <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f469-1f389.svg" alt="girl right" class="girl">
+    </div>
+    <footer>✨ Made with ❤️ for Surya ✨</footer>
+  </div>
+
+  <script>
+    // Responsive confetti canvas
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let w, h;
+    function resize(){ w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // confetti particles
+    const confettiCount = 150;
+    const confetti = [];
+    for (let i=0; i<confettiCount; i++){
+      confetti.push({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        r: Math.random()*6 + 2,
+        dx: (Math.random()-0.5) * 1.5,
+        dy: Math.random()*2 + 0.6,
+        rot: Math.random()*360,
+        vr: (Math.random()-0.5)*0.08,
+        color: `hsl(${Math.random()*360}, 100%, 70%)`
+      });
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+
+      // gentle radial vignette for depth
+      const g = ctx.createRadialGradient(w*0.5, h*0.3, 0, w*0.5, h*0.5, Math.max(w,h));
+      g.addColorStop(0, 'rgba(255,255,255,0.02)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,w,h);
+
+      confetti.forEach(p=>{
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        // rectangle-like confetti for variety
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r/1.6, -p.r/1.6, p.r*1.6, p.r*0.9);
+        ctx.restore();
+
+        p.x += p.dx;
+        p.y += p.dy;
+        p.rot += p.vr;
+
+        // wrap around
+        if (p.y > h + 20) { p.y = -20; p.x = Math.random()*w; }
+        if (p.x > w + 20) { p.x = -20; }
+        if (p.x < -20) { p.x = w + 20; }
+      });
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // Optional touch interaction: a quick burst where user taps
+    function burstAt(x, y){
+      for (let i=0;i<18;i++){
+        confetti.push({
+          x: x + (Math.random()-0.5)*30,
+          y: y + (Math.random()-0.5)*30,
+          r: Math.random()*6 + 2,
+          dx: (Math.random()-0.5)*6,
+          dy: (Math.random()-2)*6,
+          rot: Math.random()*360,
+          vr: (Math.random()-0.5)*0.25,
+          color: `hsl(${Math.random()*360}, 100%, 70%)`
+        });
+      }
+      // limit array size
+      if (confetti.length > 800) confetti.splice(0, confetti.length - 600);
+    }
+
+    ['click','touchstart'].forEach(ev=>{
+      window.addEventListener(ev, (e)=>{
+        const x = e.touches ? e.touches[0].clientX : e.clientX;
+        const y = e.touches ? e.touches[0].clientY : e.clientY;
+        burstAt(x, y);
+      }, {passive:true});
+    });
+  </script>
+</body>
+</html>
